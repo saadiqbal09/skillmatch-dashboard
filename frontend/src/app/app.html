@@ -1,0 +1,41 @@
+<div class="page">
+  <header class="hero">
+    <h1>SkillMatch</h1>
+    <p>Find roles that actually fit you — ranked, not just filtered.</p>
+  </header>
+
+  <section class="form-card" *ngIf="!submitted()">
+    <h2>Build your profile</h2>
+    <form (ngSubmit)="onSubmit()">
+      <input [(ngModel)]="student.name" name="name" placeholder="Full name" required />
+      <input [(ngModel)]="student.email" name="email" placeholder="Email" required />
+      <input [(ngModel)]="student.gpa" name="gpa" type="number" step="0.1" placeholder="GPA (e.g. 8.5)" required />
+      <select [(ngModel)]="student.workAuthStatus" name="workAuthStatus">
+        <option value="citizen">Citizen / No sponsorship needed</option>
+        <option value="visa_sponsorship_ok">Need visa sponsorship</option>
+      </select>
+      <input [(ngModel)]="skillsInput" name="skills" placeholder="Skills (comma separated): python, sql, react" required />
+      <button type="submit" [disabled]="loading()">
+        {{ loading() ? 'Matching...' : 'Find My Matches' }}
+      </button>
+    </form>
+  </section>
+
+  <section class="results" *ngIf="submitted()">
+    <h2>Your Matches</h2>
+    <div class="card" *ngFor="let m of matches()">
+      <div class="card-header">
+        <h3>{{ m.listing.title }}</h3>
+        <span class="score">{{ m.score }}%</span>
+      </div>
+      <p class="company">{{ m.listing.company }} · {{ m.listing.location }}</p>
+      <p class="tooltip" *ngIf="m.breakdown.matchedSkills.length">
+        Matched on: {{ m.breakdown.matchedSkills.join(', ') }}
+        <span *ngIf="m.breakdown.gpaOk"> · GPA OK</span>
+        <span *ngIf="m.breakdown.authOk"> · Work auth OK</span>
+      </p>
+      <a [href]="m.listing.applyUrl" target="_blank" *ngIf="m.listing.applyUrl">View listing →</a>
+    </div>
+    <button (click)="submitted.set(false)">← Edit profile</button>
+  </section>
+</div>
