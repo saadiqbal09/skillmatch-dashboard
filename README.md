@@ -73,7 +73,7 @@ Results are always returned sorted highest-score-first.
           │                 │                 │
  ┌────────▼────────┐ ┌──────▼──────────┐ ┌────▼─────────────┐
  │ MatchingEngine  │ │ Student/Profile │ │ JobFetchService  │
- │ (60/20/20 Rule) │ │   Repositories  │ │ (Remotive API)   │
+ │ (60/20/20 Rule) │ │  Repositories   │ │  (Remotive API)  │
  └────────┬────────┘ └──────┬──────────┘ └────┬─────────────┘
           │                 │                 │
           └─────────────────┼─────────────────┘
@@ -83,39 +83,38 @@ Results are always returned sorted highest-score-first.
             │       (AWS EC2 Hosted)         │
             └────────────────────────────────┘
 
-Backend and frontend are both deployed on a single **AWS EC2** instance (Ubuntu), running as background processes on ports 8081 (API) and 4200 (frontend).
-
----
+Backend and frontend are both deployed on a single AWS EC2 instance (Ubuntu), running as background processes on ports 8081 (API) and 4200 (frontend).
 
 ## 🛠 Tech Stack
 
 | Layer | Technology |
-|---|---|
-| Frontend | Angular 20 (standalone components), TypeScript, SCSS |
-| Backend | Spring Boot 4.x, Java 17, Maven |
-| Database | H2 (in-memory) — schema is standard JPA/Hibernate, swappable to PostgreSQL/MySQL with a config change only |
-| Cloud | AWS EC2 (Ubuntu) |
-| External API | Remotive Jobs API (public, no auth required) |
+| :--- | :--- |
+| **Frontend** | Angular 20 (standalone components), TypeScript, SCSS |
+| **Backend** | Spring Boot 4.x, Java 17, Maven |
+| **Database** | H2 (in-memory) — schema is standard JPA/Hibernate, swappable to PostgreSQL/MySQL with a config change only |
+| **Cloud** | AWS EC2 (Ubuntu) |
+| **External API**| Remotive Jobs API (public, no auth required) |
 
----
+## 📂 Project Structure
 
-## 📂 Project Structurei
-
+```text
 skillmatch-dashboard/
 ├── backend/
 │   └── src/main/java/com/skillmatch/
-│       ├── model/         # Student, Listing entities
-│       ├── repository/    # JPA repositories
-│       ├── service/       # MatchingService, JobFetchService
-│       ├── controller/    # ApiController (all REST endpoints)
-│       └── config/        # DataSeeder (seed data on startup)
+│       ├── model/       # Student, Listing entities
+│       ├── repository/  # JPA repositories
+│       ├── service/     # MatchingService, JobFetchService
+│       ├── controller/  # ApiController (all REST endpoints)
+│       └── config/      # DataSeeder (seed data on startup)
 ├── frontend/
 │   └── src/app/
-│       ├── app.ts          # Root component (form, filters, results)
+│       ├── app.ts       # Root component (form, filters, results)
 │       ├── app.html
 │       ├── app.scss
-│       └── services/       # skillmatch.ts (HTTP client)
-└── READ---
+│       └── services/    # skillmatch.ts (HTTP client)
+└── README.md
+```
+
 
 ## 🚀 Getting Started
 
