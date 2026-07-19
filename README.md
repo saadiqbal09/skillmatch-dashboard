@@ -1,272 +1,203 @@
 # 🚀 SkillMatch Dashboard
 
-> AI-inspired Smart Job Matching Platform built for the CredX Hiring Hackathon 2.0
+> A Smart Job Matching Dashboard built for **CredX Hiring Hackathon 2.0** — ranks job listings by genuine fit, not just filters.
 
-![Spring Boot](https://img.shields.io/badge/SpringBoot-3.x-green)
+![Spring Boot](https://img.shields.io/badge/SpringBoot-4.x-green)
 ![Angular](https://img.shields.io/badge/Angular-20-red)
 ![AWS](https://img.shields.io/badge/AWS-EC2-orange)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
-![Java](https://img.shields.io/badge/Java-21-red)
+![H2](https://img.shields.io/badge/Database-H2-blue)
+![Java](https://img.shields.io/badge/Java-17-red)
 ![License](https://img.shields.io/badge/License-MIT-blue)
 
----
-
-http://54.242.160.207:4200/
-website 
-
-# 📖 Overview
-
-SkillMatch Dashboard is a cloud-hosted job matching platform that intelligently connects students with relevant jobs and internships based on:
-
-- Skills
-- GPA
-- Work Authorization
-- Eligibility Requirements
-
-Unlike a traditional job portal, SkillMatch explains **why** a job matches a student profile using a transparent rule-based scoring engine.
-
-Developed as part of **CredX Hiring Hackathon 2.0**.
+**🌐 Live App:** http://54.242.160.207:4200
+**📂 Repo:** https://github.com/saadiqbal09/skillmatch-dashboard
 
 ---
 
-# 🎯 Problem Statement
+## 📖 Overview
 
-Build a Smart Job Matching Dashboard where students can
+SkillMatch Dashboard is a full-stack job matching platform that connects students to relevant jobs and internships based on **skills, GPA, work authorization, and location preference**.
 
-- Create profile
-- Add skills
-- Add GPA
-- Add work authorization
-- Discover relevant jobs
-- View explainable match scores
+Unlike a traditional job board that only filters listings, SkillMatch **ranks and explains** every match — showing exactly which skills matched, whether GPA requirements were met, and whether work authorization is compatible, using a transparent rule-based scoring engine (no black-box AI calls).
 
 ---
 
-# ✨ Features
+## 🎯 Problem Statement
 
-## Student Profile
-
-- Create Profile
-- GPA Entry
-- Work Authorization
-- Skills
-
-## Job Listings
-
-- Seeded Jobs
-- Live Remote Jobs
-- Match Percentage
-- Explain Match
-
-## Matching Engine
-
-Weighted score using
-
-- Skill Overlap
-- GPA
-- Work Authorization
-
-## Explainable AI
-
-Each recommendation explains
-
-Example
-
-Matched because:
-
-✔ Java
-
-✔ Spring Boot
-
-✔ GPA above requirement
-
-✔ Work authorization compatible
+Build a platform where students create a profile and get matched to relevant job and internship postings, with a matching experience that feels genuinely useful — a ranked, explainable set of recommendations rather than a plain filtered list.
 
 ---
 
-# ☁ Cloud Deployment
+## ✨ Features
 
-Backend is deployed on
+### Student Profile
+- Name, email, GPA, work authorization status
+- Preferred location
+- Skills (comma-separated input)
+- Resume upload (filename captured client-side; not yet persisted server-side — see Known Limitations)
 
-AWS EC2 Instance
+### Job Listings
+- 3 manually seeded listings with real GPA/sponsorship requirements (for demonstrating full scoring logic)
+- Live external listings synced from the [Remotive Jobs API](https://remotive.com/api-documentation) on load
 
-Frontend communicates with deployed REST API.
+### Matching Engine
+Weighted, rule-based score computed server-side:
+- **60%** — Skill overlap (case-insensitive match against listing's required skills)
+- **20%** — GPA threshold met
+- **20%** — Work authorization compatibility
 
----
+### Explainable Results
+Every match shows *why* it scored the way iy did :
+Matched on: Python, SQL · GPA OK · Work auth OK → 80%
+### Filters
+Results can be filtered by role, location, work mode (remote/onsite/hybrid), and sponsorship requirement — applied client-side over the ranked results.
 
-# 🏗 Architecture
-
-(Student)
-
-↓
-
-Angular Frontend
-
-↓
-
-Spring Boot REST API
-
-↓
-
-Matching Service
-
-↓
-
-PostgreSQL Database
-
-↓
-
-Remotive Jobs API
+### Sorting
+Results are always returned sorted highest-score-first.
 
 ---
 
-# 🛠 Tech Stack
+## 🏗 Architecture
 
-Frontend
+            ┌────────────────────────────────┐
+            │        Angular Frontend        │
+            │  (Profile + Filters + Upload)  │
+            └───────────────┬────────────────┘
+                            │ HTTP / REST
+            ┌───────────────▼────────────────┐
+            │     Spring Boot REST API       │
+            │  (Controllers + Services Log)  │
+            └───────────────┬────────────────┘
+                            │
+          ┌─────────────────┼─────────────────┐
+          │                 │                 │
+ ┌────────▼────────┐ ┌──────▼──────────┐ ┌────▼─────────────┐
+ │ MatchingEngine  │ │ Student/Profile │ │ JobFetchService  │
+ │ (60/20/20 Rule) │ │   Repositories  │ │ (Remotive API)   │
+ └────────┬────────┘ └──────┬──────────┘ └────┬─────────────┘
+          │                 │                 │
+          └─────────────────┼─────────────────┘
+                            │
+            ┌───────────────▼────────────────┐
+            │      PostgreSQL Database       │
+            │       (AWS EC2 Hosted)         │
+            └────────────────────────────────┘
 
-- Angular
-- TypeScript
-- HTML
-- CSS
-
-Backend
-
-- Spring Boot
-- Java
-- Maven
-
-Database
-
-- PostgreSQL
-
-Cloud
-
-- AWS EC2
-
-External API
-
-- Remotive Jobs API
-
----
-
-# 📂 Project Structure
-
-frontend/
-
-backend/
-
-docs/
-
-README.md
+Backend and frontend are both deployed on a single **AWS EC2** instance (Ubuntu), running as background processes on ports 8081 (API) and 4200 (frontend).
 
 ---
 
-# 🚀 Getting Started
+## 🛠 Tech Stack
 
-## Backend
+| Layer | Technology |
+|---|---|
+| Frontend | Angular 20 (standalone components), TypeScript, SCSS |
+| Backend | Spring Boot 4.x, Java 17, Maven |
+| Database | H2 (in-memory) — schema is standard JPA/Hibernate, swappable to PostgreSQL/MySQL with a config change only |
+| Cloud | AWS EC2 (Ubuntu) |
+| External API | Remotive Jobs API (public, no auth required) |
 
+---
+
+## 📂 Project Structurei
+
+skillmatch-dashboard/
+├── backend/
+│   └── src/main/java/com/skillmatch/
+│       ├── model/         # Student, Listing entities
+│       ├── repository/    # JPA repositories
+│       ├── service/       # MatchingService, JobFetchService
+│       ├── controller/    # ApiController (all REST endpoints)
+│       └── config/        # DataSeeder (seed data on startup)
+├── frontend/
+│   └── src/app/
+│       ├── app.ts          # Root component (form, filters, results)
+│       ├── app.html
+│       ├── app.scss
+│       └── services/       # skillmatch.ts (HTTP client)
+└── READ---
+
+## 🚀 Getting Started
+
+### Backend
 ```bash
 cd backend
-
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
+Runs on `http://localhost:8081`. H2 database is in-memory and reseeds automatically on every restart.
 
-## Frontend
-
+### Frontend
 ```bash
 cd frontend
-
 npm install
-
-ng serve
+npx ng build
+npx http-server dist/skillmatch-frontend/browser -p 4200
 ```
+Runs on `http://localhost:4200`. Update the `API` constant in `src/app/services/skillmatch.ts` if your backend isn't on `localhost:8081`.
 
 ---
 
-# 🔗 REST APIs
+## 🔗 REST API
 
 | Method | Endpoint | Description |
-|---------|----------|-------------|
-| POST | /students | Create Student |
-| GET | /students/{id}/matches | Get Job Matches |
-| GET | /jobs | Fetch Jobs |
+|---|---|---|
+| POST | `/api/students` | Create a student profile |
+| GET | `/api/students/{id}/matches` | Get ranked, scored matches for a student |
+| GET | `/api/listings?role=&location=&workMode=&sponsorship=` | Fetch listings, optionally filtered |
+| POST | `/api/sync-jobs` | Trigger a fresh sync of external listings from Remotive |
 
 ---
 
-# 🎯 Matching Algorithm
+## 🎯 Matching Algorithm 
 
-Overall Match Score
+score = (skillOverlap × 0.6) + (gpaOk ? 0.2 : 0) + (authOk ? 0.2 : 0)
+i- **skillOverlap** = (number of listing's required skills the student has) ÷ (total required skills)
+- **gpaOk** = student's GPA ≥ listing's minimum GPA
+- **authOk** = listing doesn't require sponsorship, OR student has indicated they're open to sponsorship
 
-= Skills (60%)
-
-+ GPA (20%)
-
-+ Work Authorization (20%)
-
-The platform also generates an explanation for every recommendation.
+All computed server-side with plain Java logic — no external AI/LLM calls, fully deterministic and explainable.
 
 ---
 
-# ☁ AWS Deployment
+## ⚠️ Known Limitations / Scope Notes
 
-Application deployed on
+- **Resume upload** captures the filename client-side for UX completeness but is not yet persisted or parsed server-side.
+- **Skills input** is comma-separated text rather than a tagged multi-select UI component.
+- **External listings** (via Remotive) don't include real GPA or visa sponsorship data, so those two scoring factors default to "pass" for external listings — only the 3 manually seeded listings demonstrate the full three-factor scoring range.
+- **Database is H2 (in-memory)** for hackathon simplicity — resets on every backend restart. Swappable to PostgreSQL via `application.properties` for production use.
 
-AWS EC2
+## 📈 Future Enhancements
 
-Java Runtime
-
-Spring Boot
-
-Public REST APIs
-
----
-
-# 🔒 Security
-
-- Input Validation
-- REST Architecture
-- Error Handling
-- Exception Handling
-
----
-
-# 📈 Future Enhancements
-
-- Resume Upload
-- Advanced Filters
-- Recruiter Dashboard
+- Server-side resume storage and parsing
+- Tagged/multi-select skill input
+- Recruiter-side dashboard (post listings, view matching students)
+- Application tracking (mark listings as applied, track status)
 - Authentication
-- Machine Learning Matching
-- Email Notifications
+- ML-based matching as an enhancement over rule-based scoring
 
 ---
 
-# 📸 Screenshots
+## 📸 Screenshots
 
-(Add screenshots here)
+*(add screenshots here)*
 
----
+## 🎥 Demo Video
 
-# 🎥 Demo
-
-(Add YouTube Video)
+*(add video link here)*
 
 ---
 
-# 👨‍💻 Developer
+## 👨‍💻 Developer
 
-Saad Iqbal Chavhan
+**Saad Iqbal Chavhan**
+B.E. Computer Science Engineering (Industrial IoT), PRMIT&R
+[GitHub](https://github.com/saadiqbal09) · [LinkedIn](https://linkedin.com/in/saadiqbalchavhan)
 
-Computer Science (IoT)
-
-PRMIT&R
-
-GitHub
-
-https://github.com/saadiqbal09
+Built for **CredX Hiring Hackathon 2.0**.
 
 ---
 
-# 📜 License
+## 📜 License
 
 MIT License
+
