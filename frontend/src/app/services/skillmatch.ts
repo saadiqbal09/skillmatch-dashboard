@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-const API = 'http://localhost:8081/api';
+const API = 'http://54.242.160.207:8081/api';
 
 export interface Student {
   id?: number;
@@ -10,6 +10,8 @@ export interface Student {
   email: string;
   gpa: number;
   workAuthStatus: string;
+  preferredLocation: string;
+  resumeFileName?: string;
   skills: string[];
 }
 

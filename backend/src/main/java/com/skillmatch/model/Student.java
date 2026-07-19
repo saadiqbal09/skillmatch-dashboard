@@ -13,6 +13,8 @@ public class Student {
     private String email;
     private Double gpa;
     private String workAuthStatus;
+    private String preferredLocation;
+    private String resumeFileName;
     @ElementCollection
     private List<String> skills;
 }

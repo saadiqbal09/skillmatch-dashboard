@@ -101,3 +101,25 @@
   margin-top: 1rem;
   font-weight: 600;
 }
+
+.upload-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  color: #6b6558;
+  input[type="file"] { display: block; margin-top: 0.3rem; }
+}
+.file-name { font-size: 0.85rem; color: #7a3b2e; margin-bottom: 1rem; }
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  input, select {
+    padding: 0.5rem 0.8rem;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+}

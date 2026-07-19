@@ -9,12 +9,20 @@
     <form (ngSubmit)="onSubmit()">
       <input [(ngModel)]="student.name" name="name" placeholder="Full name" required />
       <input [(ngModel)]="student.email" name="email" placeholder="Email" required />
-      <input [(ngModel)]="student.gpa" name="gpa" type="number" step="0.1" placeholder="GPA (e.g. 8.5)" required />
+      <input [(ngModel)]="student.gpa" name="gpa" type="number" step="0.1" min="1" max="10" placeholder="GPA (e.g. 8.5)" required />
       <select [(ngModel)]="student.workAuthStatus" name="workAuthStatus">
         <option value="citizen">Citizen / No sponsorship needed</option>
         <option value="visa_sponsorship_ok">Need visa sponsorship</option>
       </select>
+      <input [(ngModel)]="student.preferredLocation" name="preferredLocation" placeholder="Preferred location (e.g. Remote, Bengaluru)" required />
       <input [(ngModel)]="skillsInput" name="skills" placeholder="Skills (comma separated): python, sql, react" required />
+
+      <label class="upload-label">
+        Resume (optional)
+        <input type="file" accept=".pdf,.doc,.docx" (change)="onResumeSelected($event)" />
+      </label>
+      <p *ngIf="resumeFileName()" class="file-name">📎 {{ resumeFileName() }}</p>
+
       <button type="submit" [disabled]="loading()">
         {{ loading() ? 'Matching...' : 'Find My Matches' }}
       </button>
@@ -23,12 +31,29 @@
 
   <section class="results" *ngIf="submitted()">
     <h2>Your Matches</h2>
-    <div class="card" *ngFor="let m of matches()">
+
+    <div class="filters">
+      <input [ngModel]="filterRole()" (ngModelChange)="filterRole.set($event)" placeholder="Filter by role..." />
+      <input [ngModel]="filterLocation()" (ngModelChange)="filterLocation.set($event)" placeholder="Filter by location..." />
+      <select [ngModel]="filterMode()" (ngModelChange)="filterMode.set($event)">
+        <option value="">Any mode</option>
+        <option value="remote">Remote</option>
+        <option value="onsite">Onsite</option>
+        <option value="hybrid">Hybrid</option>
+      </select>
+      <select [ngModel]="filterSponsorship()" (ngModelChange)="filterSponsorship.set($event)">
+        <option value="">Any sponsorship</option>
+        <option value="no">No sponsorship required</option>
+        <option value="yes">Sponsorship required</option>
+      </select>
+    </div>
+
+    <div class="card" *ngFor="let m of filteredMatches()">
       <div class="card-header">
         <h3>{{ m.listing.title }}</h3>
         <span class="score">{{ m.score }}%</span>
       </div>
-      <p class="company">{{ m.listing.company }} · {{ m.listing.location }}</p>
+      <p class="company">{{ m.listing.company }} · {{ m.listing.location }} · {{ m.listing.workMode }}</p>
       <p class="tooltip" *ngIf="m.breakdown.matchedSkills.length">
         Matched on: {{ m.breakdown.matchedSkills.join(', ') }}
         <span *ngIf="m.breakdown.gpaOk"> · GPA OK</span>
@@ -36,6 +61,7 @@
       </p>
       <a [href]="m.listing.applyUrl" target="_blank" *ngIf="m.listing.applyUrl">View listing →</a>
     </div>
+    <p *ngIf="filteredMatches().length === 0">No listings match your filters.</p>
     <button (click)="submitted.set(false)">← Edit profile</button>
   </section>
 </div>
