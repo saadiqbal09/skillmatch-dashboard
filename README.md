@@ -59,6 +59,7 @@ Results are always returned sorted highest-score-first.
 
 ## 🏗 Architecture
 
+```text
             ┌────────────────────────────────┐
             │        Angular Frontend        │
             │  (Profile + Filters + Upload)  │
@@ -82,6 +83,8 @@ Results are always returned sorted highest-score-first.
             │      PostgreSQL Database       │
             │       (AWS EC2 Hosted)         │
             └────────────────────────────────┘
+```
+
 
 Backend and frontend are both deployed on a single AWS EC2 instance (Ubuntu), running as background processes on ports 8081 (API) and 4200 (frontend).
 
